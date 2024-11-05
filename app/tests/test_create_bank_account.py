@@ -24,6 +24,3 @@ class TestCreateBankAccount(unittest.TestCase):
 
     def test_kod_rabatowy(self):
         self.assertTrue((int(self.pierwsze_konto.PESEL[2]) != 0) or (int(self.pierwsze_konto.PESEL[0:2]) > 60), "Nie mozna przyznac kodu rabatowego")
-
-if __name__ == '__main__':
-    unittest.main()

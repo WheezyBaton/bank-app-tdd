@@ -31,6 +31,3 @@ class TestBankTransfer(unittest.TestCase):
             with self.subTest(amount=amount, expected_saldo=expected_saldo):
                 self.kontofirma.fast_transfer(amount)
                 self.assertEqual(self.kontofirma.saldo, expected_saldo, msg)
-
-if __name__ == '__main__':
-    unittest.main()

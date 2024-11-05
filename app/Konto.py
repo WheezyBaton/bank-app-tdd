@@ -7,6 +7,7 @@ class Konto:
         self.saldo = saldo
         self.PESEL = PESEL
         self.rabat = rabat
+        self.history = []
         self.apply_discount()
 
     def apply_discount(self):
@@ -14,10 +15,12 @@ class Konto:
             if int(self.PESEL[2]) != 0:
                 if int(self.PESEL[0:2]) > 60:
                     self.saldo += 50
+                    self.history.append(50)
                 else:
                     print("Kod rabatowy niedostępny")
             else:
                 self.saldo += 50
+                self.history.append(50)
         elif self.rabat:
             print("Nieprawidłowy kod rabatowy")
 
@@ -25,6 +28,7 @@ class Konto:
         nowe_saldo = self.saldo + kwota
         if nowe_saldo >= 0:
             self.saldo = nowe_saldo
+            self.history.append(kwota)
         else:
             print("Przelew niemozliwy, brak środków")
 
@@ -33,6 +37,8 @@ class Konto:
             nowe_saldo = self.saldo - kwota - 1
             if nowe_saldo >= -1:
                 self.saldo = nowe_saldo
+                self.history.append(kwota * -1)
+                self.history.append(-1)
                 print("Nowe Saldo: ", nowe_saldo)
             else:
                 print("Przelew ekspresowy niemozliwy, brak środków")
@@ -44,6 +50,7 @@ class KontoForCompany:
         self.nazwa = nazwa
         self.saldo = saldo
         self.nip = nip
+        self.history = []
         self.validate_nip()
 
     def validate_nip(self):
@@ -54,6 +61,7 @@ class KontoForCompany:
         nowe_saldo = self.saldo + kwota
         if nowe_saldo >= 0:
             self.saldo = nowe_saldo
+            self.history.append(kwota)
         else:
             print("Przelew niemozliwy, brak środków")
 
@@ -62,6 +70,8 @@ class KontoForCompany:
             nowe_saldo = self.saldo - kwota - 5
             if nowe_saldo >= -5:
                 self.saldo = nowe_saldo
+                self.history.append(kwota * -1)
+                self.history.append(-5)
                 print("Nowe Saldo firma: ", nowe_saldo)
             else:
                 print("Przelew ekspresowy niemozliwy, brak środków")

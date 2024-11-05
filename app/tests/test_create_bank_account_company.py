@@ -13,6 +13,3 @@ class TestCreateBankAccountCompany(unittest.TestCase):
         self.assertEqual(self.konto_firma.saldo, self.initial_balance, "Saldo nie jest zerowe!")
         self.assertEqual(self.konto_firma.nip, self.nip, "Nieprawidłowy NIP!")
         self.assertEqual(len(self.konto_firma.nip), 10, "Nieprawidłowa długość NIP!")
-
-if __name__ == '__main__':
-    unittest.main()
