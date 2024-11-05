@@ -25,9 +25,14 @@ class TestBankTransfer(unittest.TestCase):
             (300, 90, "Niezgodne saldo test2 (firma)"),
             (40, 45, "Niezgodne saldo test3 (firma)"),
             (45, -5, "Niezgodne saldo test4 (firma)"),
-            (0, -5, "Niezgodne saldo test5 (firma)")
+            (0, -5, "Niezgodne saldo test5 (firma)"),
         ]
         for amount, expected_saldo, msg in test_cases:
             with self.subTest(amount=amount, expected_saldo=expected_saldo):
                 self.kontofirma.fast_transfer(amount)
                 self.assertEqual(self.kontofirma.saldo, expected_saldo, msg)
+
+    def test_brak_srodkow_kontofirma(self):
+        self.konto_firma = KontoForCompany("JanuszeX", 100, "8371231234")
+        self.konto_firma.fast_transfer(200)
+        self.assertEqual(self.konto_firma.saldo, 100, "Saldo zostało niepoprawnie zmienione")

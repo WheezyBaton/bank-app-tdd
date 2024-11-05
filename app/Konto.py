@@ -13,14 +13,12 @@ class Konto:
     def apply_discount(self):
         if self.rabat and re.search(r"PROM_", self.rabat):
             if int(self.PESEL[2]) != 0:
-                if int(self.PESEL[0:2]) > 60:
+                if int(self.PESEL[0:2]) < 60:
                     self.saldo += 50
-                    self.history.append(50)
                 else:
                     print("Kod rabatowy niedostępny")
             else:
                 self.saldo += 50
-                self.history.append(50)
         elif self.rabat:
             print("Nieprawidłowy kod rabatowy")
 
@@ -49,13 +47,14 @@ class KontoForCompany:
     def __init__(self, nazwa, saldo, nip):
         self.nazwa = nazwa
         self.saldo = saldo
-        self.nip = nip
+        self.nip = self.validate_nip(nip)
         self.history = []
-        self.validate_nip()
 
-    def validate_nip(self):
-        if len(self.nip) != 10:
-            print("Nieprawidłowa długość NIP!")
+    def validate_nip(self, nip):
+        if len(nip) != 10:
+            return -1
+        else: 
+            return nip
 
     def transfer(self, kwota):
         nowe_saldo = self.saldo + kwota
