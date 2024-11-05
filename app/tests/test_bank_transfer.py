@@ -23,6 +23,3 @@ class TestBankTransfer(unittest.TestCase):
         self.assert_transfer(self.konto_firma, -600, 500, "Niezgodne saldo test3 (firma)")
         self.assert_transfer(self.konto_firma, -200, 300, "Niezgodne saldo test4 (firma)")
         self.assert_transfer(self.konto_firma, 0, 300, "Niezgodne saldo test5 (firma)")
-
-if __name__ == '__main__':
-    unittest.main()

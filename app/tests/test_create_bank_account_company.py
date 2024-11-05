@@ -14,5 +14,6 @@ class TestCreateBankAccountCompany(unittest.TestCase):
         self.assertEqual(self.konto_firma.nip, self.nip, "Nieprawidłowy NIP!")
         self.assertEqual(len(self.konto_firma.nip), 10, "Nieprawidłowa długość NIP!")
 
-if __name__ == '__main__':
-    unittest.main()
+    def test_zly_NIP(self):
+        self.kontofirma = KontoForCompany("JanuszeX", 500, "837123123")
+        self.assertEqual(self.kontofirma.nip, -1, "Nie udało się wyłapać złej długości numeru NIP!")
