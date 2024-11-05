@@ -42,6 +42,21 @@ class Konto:
                 print("Przelew ekspresowy niemozliwy, brak środków")
         else:
             print("Nie wykonano ekspresowego przelewu, saldo niezmienione")
+    
+    def zaciagnij_kredyt(self, kwota):
+        if self.sprawdz_warunki_kredytu(kwota):
+            self.saldo += kwota
+            self.history.append(kwota)
+            print("Kredyt został udzielony")
+        else:
+            print("Kredyt nie został udzielony")
+
+    def sprawdz_warunki_kredytu(self, kwota):
+        if len(self.history) >= 3 and all(t > 0 for t in self.history[-3:]):
+            return True
+        if len(self.history) >= 5 and sum(self.history[-5:]) > kwota:
+            return True
+        return False
 
 class KontoForCompany:
     def __init__(self, nazwa, saldo, nip):
