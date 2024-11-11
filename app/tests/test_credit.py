@@ -1,88 +1,50 @@
 import unittest
+from parameterized import parameterized
 from app.Konto import Konto
 
-class TestKonto(unittest.TestCase):
+class TestCredit(unittest.TestCase):
     def setUp(self):
         self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876")
 
-    def test_zaciagnij_kredyt_warunek_3_transakcje(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(300)
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 1200, "Kredyt nie został poprawnie udzielony")
-        self.assertEqual(self.konto.history[-1], 500, "Kredyt nie został zapisany w historii")
+    @parameterized.expand([
+        ([100, 200, 300], 500, 1200, [100, 200, 300, 500]),
+        ([100, 200, -50, 300, 400], 500, 1550, [100, 200, -50, 300, 400, 500]),
+        ([100, -200, 300], 500, 300, [100, -200, 300]),
+        ([], 500, 100, []),
+        ([100, 200], 500, 400, [100, 200]),
+        ([100, 200, -50, 300], 500, 650, [100, 200, -50, 300]),
+    ])
+    def test_zaciagnij_kredyt(self, transactions, kwota, expected_saldo, expected_history):
+        for t in transactions:
+            self.konto.transfer(t)
+        self.konto.zaciagnij_kredyt(kwota)
+        self.assertEqual(self.konto.saldo, expected_saldo, "Kredyt nie został poprawnie udzielony")
+        self.assertEqual(self.konto.history, expected_history, "Kredyt nie został zapisany w historii")
 
-    def test_zaciagnij_kredyt_warunek_5_transakcji(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(-50)
-        self.konto.transfer(300)
-        self.konto.transfer(400)
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 1550, "Kredyt nie został poprawnie udzielony")
-        self.assertEqual(self.konto.history[-1], 500, "Kredyt nie został zapisany w historii")
+    @parameterized.expand([
+        ([100, 200, 300], 500, True),
+        ([100, 200, -50, 300, 400], 500, True),
+        ([100, -200, 300], 500, False),
+        ([], 500, False),
+        ([100, 200], 500, False),
+        ([100, 200, -50, 300], 500, False),
+    ])
+    def test_sprawdz_warunki_kredytu(self, transactions, kwota, expected_result):
+        for t in transactions:
+            self.konto.transfer(t)
+        self.assertEqual(self.konto.sprawdz_warunki_kredytu(kwota), expected_result, "Warunki kredytu nie zostały poprawnie sprawdzone")
 
-    def test_zaciagnij_kredyt_brak_warunkow(self):
-        self.konto.transfer(100)
-        self.konto.transfer(-200)
-        self.konto.transfer(300)
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 300, "Kredyt nie powinien zostać udzielony")
-        self.assertNotIn(500, self.konto.history, "Kredyt nie powinien zostać zapisany w historii")
-
-    def test_zaciagnij_kredyt_brak_transakcji(self):
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 100, "Kredyt nie powinien zostać udzielony")
-        self.assertNotIn(500, self.konto.history, "Kredyt nie powinien zostać zapisany w historii")
-
-    def test_zaciagnij_kredyt_mniej_niz_3_transakcje(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 400, "Kredyt nie powinien zostać udzielony")
-        self.assertNotIn(500, self.konto.history, "Kredyt nie powinien zostać zapisany w historii")
-
-    def test_zaciagnij_kredyt_mniej_niz_5_transakcji(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(-50)
-        self.konto.transfer(300)
-        self.konto.zaciagnij_kredyt(500)
-        self.assertEqual(self.konto.saldo, 650, "Kredyt nie powinien zostać udzielony")
-        self.assertNotIn(500, self.konto.history, "Kredyt nie powinien zostać zapisany w historii")
-
-    def test_sprawdz_warunki_kredytu_3_transakcje(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(300)
-        self.assertTrue(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie zostały spełnione")
-
-    def test_sprawdz_warunki_kredytu_5_transakcji(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(-50)
-        self.konto.transfer(300)
-        self.konto.transfer(400)
-        self.assertTrue(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie zostały spełnione")
-
-    def test_sprawdz_warunki_kredytu_brak_warunkow(self):
-        self.konto.transfer(100)
-        self.konto.transfer(-200)
-        self.konto.transfer(300)
-        self.assertFalse(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie powinny zostać spełnione")
-
-    def test_sprawdz_warunki_kredytu_brak_transakcji(self):
-        self.assertFalse(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie powinny zostać spełnione")
-
-    def test_sprawdz_warunki_kredytu_mniej_niz_3_transakcje(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.assertFalse(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie powinny zostać spełnione")
-
-    def test_sprawdz_warunki_kredytu_mniej_niz_5_transakcji(self):
-        self.konto.transfer(100)
-        self.konto.transfer(200)
-        self.konto.transfer(-50)
-        self.konto.transfer(300)
-        self.assertFalse(self.konto.sprawdz_warunki_kredytu(500), "Warunki kredytu nie powinny zostać spełnione")
+    @parameterized.expand([
+        ([100, 200, 300, -1], 500, 1199, [100, 200, 300, -1, 500]),
+        ([100, 200, -50, 300, 400, -1], 500, 1549, [100, 200, -50, 300, 400, -1, 500]),
+        ([100, -200, 300, -1], 500, 299, [100, -200, 300, -1, 500]),
+        ([], 500, 599, [-1, 500]),
+        ([100, 200, -1], 500, 299, [100, 200, -1, 500]),
+        ([100, 200, -50, 300, -1], 500, 649, [100, 200, -50, 300, -1, 500]),
+    ])
+    def test_zaciagnij_kredyt_szybkie_przelewy(self, transactions, kwota, expected_saldo, expected_history):
+        for t in transactions:
+            if t == -1:
+                self.konto.fast_transfer(1)
+            else:
+                self.konto.transfer(t)
