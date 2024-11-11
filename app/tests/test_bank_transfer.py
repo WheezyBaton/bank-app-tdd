@@ -1,4 +1,5 @@
 import unittest
+from parameterized import parameterized
 from ..Konto import Konto, KontoForCompany
 
 class TestBankTransfer(unittest.TestCase):
@@ -7,19 +8,28 @@ class TestBankTransfer(unittest.TestCase):
         self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876")
         self.konto_firma = KontoForCompany("JanuszeX", 100, "8371231234")
     
-    def assert_transfer(self, account, amount, expected_balance, message):
-        account.transfer(amount)
-        self.assertEqual(account.saldo, expected_balance, message)
-    
-    def test_przelewy(self):
-        self.assert_transfer(self.konto, 100, 200, "Niezgodne saldo test1")
-        self.assert_transfer(self.konto, 300, 500, "Niezgodne saldo test2")
-        self.assert_transfer(self.konto, -600, 500, "Niezgodne saldo test3")
-        self.assert_transfer(self.konto, -200, 300, "Niezgodne saldo test4")
-        self.assert_transfer(self.konto, 0, 300, "Niezgodne saldo test5")
+    @parameterized.expand([
+        ([100], 200, "Niezgodne saldo test1"),
+        ([100, 300], 500, "Niezgodne saldo test2"),
+        ([100, 300, -300], 200, "Niezgodne saldo test3"),
+        ([100, 300, -300, -200], 0, "Niezgodne saldo test4"),
+        ([100, 300, -300, -200, -100], 0, "Niezgodne saldo test4"),
+        ([100, 300, -300, -200, -100, 0], 0, "Niezgodne saldo test5")
+    ])
+    def test_przelewy_konto(self, amounts, expected_balance, message):
+        for amount in amounts:
+            self.konto.transfer(amount)
+        self.assertEqual(self.konto.saldo, expected_balance, message)
 
-        self.assert_transfer(self.konto_firma, 100, 200, "Niezgodne saldo test1 (firma)")
-        self.assert_transfer(self.konto_firma, 300, 500, "Niezgodne saldo test2 (firma)")
-        self.assert_transfer(self.konto_firma, -600, 500, "Niezgodne saldo test3 (firma)")
-        self.assert_transfer(self.konto_firma, -200, 300, "Niezgodne saldo test4 (firma)")
-        self.assert_transfer(self.konto_firma, 0, 300, "Niezgodne saldo test5 (firma)")
+    @parameterized.expand([
+        ([100], 200, "Niezgodne saldo test1 (firma)"),
+        ([100, 300], 500, "Niezgodne saldo test2 (firma)"),
+        ([100, 300, -300], 200, "Niezgodne saldo test3 (firma)"),
+        ([100, 300, -300, -200], 0, "Niezgodne saldo test4 (firma)"),
+        ([100, 300, -300, -200, -100], 0, "Niezgodne saldo test5 (firma)"),
+        ([100, 300, -300, -200, -100, 0], 0, "Niezgodne saldo test6 (firma)")
+    ])
+    def test_przelewy_konto_firma(self, amounts, expected_balance, message):
+        for amount in amounts:
+            self.konto_firma.transfer(amount)
+        self.assertEqual(self.konto_firma.saldo, expected_balance, message)

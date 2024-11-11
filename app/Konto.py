@@ -16,11 +16,11 @@ class Konto:
                 if int(self.PESEL[0:2]) < 60:
                     self.saldo += 50
                 else:
-                    print("Kod rabatowy niedostępny")
+                    print("Kod rabatowy niedostępny, kod błędu: 1")
             else:
                 self.saldo += 50
         elif self.rabat:
-            print("Nieprawidłowy kod rabatowy")
+            print("Nieprawidłowy kod rabatowy, kod błędu: 2")
 
     def transfer(self, kwota):
         nowe_saldo = self.saldo + kwota
@@ -28,7 +28,7 @@ class Konto:
             self.saldo = nowe_saldo
             self.history.append(kwota)
         else:
-            print("Przelew niemozliwy, brak środków")
+            print("Przelew niemozliwy, brak środków, kod błędu: 3")
 
     def fast_transfer(self, kwota):
         if kwota > 0:
@@ -37,11 +37,28 @@ class Konto:
                 self.saldo = nowe_saldo
                 self.history.append(kwota * -1)
                 self.history.append(-1)
-                print("Nowe Saldo: ", nowe_saldo)
+                print("Nowe Saldo firma: ", nowe_saldo)
             else:
-                print("Przelew ekspresowy niemozliwy, brak środków")
+                print("Przelew ekspresowy niemozliwy, brak środków, kod błędu: 4")
         else:
-            print("Nie wykonano ekspresowego przelewu, saldo niezmienione")
+            print("Nie wykonano ekspresowego przelewu, saldo niezmienione, kod błędu: 5")
+
+    def zaciagnij_kredyt(self, kwota):
+        if self.sprawdz_warunki_kredytu(kwota):
+            self.saldo += kwota
+            self.history.append(kwota)
+            print("Kredyt został udzielony, kod błędu: 6")
+        else:
+            print("Kredyt nie został udzielony, kod błędu: 7")
+
+    def sprawdz_warunki_kredytu(self, kwota):
+        return self.ostatnie_3_transakcje_wplaty() or self.suma_ostatnich_5_transakcji_wieksza_niz(kwota)
+
+    def ostatnie_3_transakcje_wplaty(self):
+        return len(self.history) >= 3 and all(t > 0 for t in self.history[-3:])
+
+    def suma_ostatnich_5_transakcji_wieksza_niz(self, kwota):
+        return len(self.history) >= 5 and sum(self.history[-5:]) > kwota
 
 class KontoForCompany:
     def __init__(self, nazwa, saldo, nip):
@@ -62,7 +79,7 @@ class KontoForCompany:
             self.saldo = nowe_saldo
             self.history.append(kwota)
         else:
-            print("Przelew niemozliwy, brak środków")
+            print("Przelew niemozliwy, brak środków, kod błędu: 8")
 
     def fast_transfer(self, kwota):
         if kwota > 0:
@@ -73,6 +90,6 @@ class KontoForCompany:
                 self.history.append(-5)
                 print("Nowe Saldo firma: ", nowe_saldo)
             else:
-                print("Przelew ekspresowy niemozliwy, brak środków")
+                print("Przelew ekspresowy niemozliwy, brak środków, kod błędu: 9")
         else:
-            print("Nie wykonano ekspresowego przelewu, saldo niezmienione")
+            print("Nie wykonano ekspresowego przelewu, saldo niezmienione, kod błędu: 10")
