@@ -37,3 +37,6 @@ jobs:
       run: |
         coverage run -m unittest discover
         coverage report --fail-under=100
+    - name: Debug coverage files
+      run: |
+        ls -la .coverage
