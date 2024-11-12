@@ -93,3 +93,38 @@ class KontoForCompany:
                 print("Przelew ekspresowy niemozliwy, brak środków, kod błędu: 9")
         else:
             print("Nie wykonano ekspresowego przelewu, saldo niezmienione, kod błędu: 10")
+
+    def zaciagnij_kredyt(self, kwota):
+        if self.sprawdz_warunki_kredytu(kwota):
+            self.saldo += kwota
+            self.history.append(kwota)
+            print("Kredyt został udzielony, kod błędu: 11")
+        else:
+            print("Kredyt nie został udzielony, kod błędu: 12")
+
+    def sprawdz_warunki_kredytu(self, kwota):
+        return self.wieksze_saldo_niz_kwota_kredytu(kwota) and self.przelew_do_zusu()
+    
+    def wieksze_saldo_niz_kwota_kredytu(self, kwota):
+        return self.saldo > kwota * 2
+
+    def przelew_do_zusu(self):
+        return -1775 in self.history
+    
+class AccountsRegistry:
+    accounts = []
+
+    @classmethod
+    def add_account(cls, account):
+        cls.accounts.append(account)
+
+    @classmethod
+    def find_account_by_pesel(cls, pesel):
+        for account in cls.accounts:
+            if account.PESEL == pesel:
+                return account
+        return None
+
+    @classmethod
+    def get_accounts_count(cls):
+        return len(cls.accounts)
