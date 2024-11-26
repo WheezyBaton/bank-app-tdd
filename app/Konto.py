@@ -8,7 +8,6 @@ class Konto:
         self.PESEL = PESEL
         self.rabat = rabat
         self.history = []
-        self.apply_discount()
 
     def apply_discount(self):
         if self.rabat and re.search(r"PROM_", self.rabat):
@@ -128,3 +127,4 @@ class AccountsRegistry:
     @classmethod
     def get_accounts_count(cls):
         return len(cls.accounts)
+    

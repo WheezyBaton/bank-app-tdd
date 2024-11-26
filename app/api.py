@@ -1,0 +1,59 @@
+from flask import Flask, request, jsonify
+from app.Konto import AccountsRegistry, Konto
+
+app = Flask(__name__)
+
+@app.route("/api/accounts", methods=['POST'])
+def create_account():
+    data = request.get_json()
+    print(f"Create account request: {data}")
+    konto = Konto(data["imie"], data["nazwisko"], 0, data["pesel"])
+    if AccountsRegistry.find_account_by_pesel(data["pesel"]) is None:
+        AccountsRegistry.add_account(konto)
+        return jsonify({"message": "Account created"}), 201
+    else:
+        return jsonify({"message": "Account not created, this PESEL exists in another account"}), 409
+
+@app.route("/api/accounts/count", methods=['GET'])
+def account_count():
+    count = AccountsRegistry.get_accounts_count()
+    return jsonify({"count": count}), 200
+
+@app.route("/api/accounts/<pesel>", methods=['GET'])
+def get_account_by_pesel(pesel):
+    account = AccountsRegistry.find_account_by_pesel(pesel)
+    if account:
+        return jsonify({
+            "imie": account.imie,
+            "nazwisko": account.nazwisko,
+            "pesel": account.PESEL,
+            "saldo": account.saldo
+        }), 200
+    else:
+        return jsonify({"message": "Account not found"}), 404
+
+@app.route("/api/accounts/<pesel>", methods=['PATCH'])
+def update_account(pesel):
+    data = request.get_json()
+    account = AccountsRegistry.find_account_by_pesel(pesel)
+    if account:
+        if "imie" in data:
+            account.imie = data["imie"]
+        if "nazwisko" in data:
+            account.nazwisko = data["nazwisko"]
+        if "pesel" in data:
+            account.PESEL = data["pesel"]
+        if "saldo" in data:
+            account.saldo = data["saldo"]
+        return jsonify({"message": "Account updated"}), 200
+    else:
+        return jsonify({"message": "Account not found"}), 404
+
+@app.route("/api/accounts/<pesel>", methods=['DELETE'])
+def delete_account(pesel):
+    account = AccountsRegistry.find_account_by_pesel(pesel)
+    if account:
+        AccountsRegistry.accounts.remove(account)
+        return jsonify({"message": "Account deleted"}), 200
+    else:
+        return jsonify({"message": "Account not found"}), 404
