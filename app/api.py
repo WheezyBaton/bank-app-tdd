@@ -57,3 +57,28 @@ def delete_account(pesel):
         return jsonify({"message": "Account deleted"}), 200
     else:
         return jsonify({"message": "Account not found"}), 404
+    
+@app.route("/api/accounts/<pesel>/transfer", methods=['POST'])
+def transfer(pesel):
+    data = request.get_json()
+    account = AccountsRegistry.find_account_by_pesel(pesel)
+    if not account:
+        return jsonify({"message": "Account not found"}), 404
+
+    amount = data.get("amount")
+    transfer_type = data.get("type")
+
+    if transfer_type == "incoming":
+        account.transfer(amount)
+        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+    elif transfer_type == "outgoing":
+        if account.saldo >= amount:
+            account.transfer(-amount)
+            return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+        else:
+            return jsonify({"message": "Niewystarczające środki"}), 422
+    elif transfer_type == "express":
+        account.transfer(amount)
+        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+    else:
+        return jsonify({"message": "Nieznany typ przelewu"}), 400
