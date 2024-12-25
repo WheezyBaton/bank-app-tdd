@@ -1,4 +1,7 @@
 import re
+import requests
+from datetime import datetime
+import os
 
 class Konto:
     def __init__(self, imie, nazwisko, saldo, PESEL, rabat=None):
@@ -8,6 +11,7 @@ class Konto:
         self.PESEL = PESEL
         self.rabat = rabat
         self.history = []
+        self.apply_discount()
 
     def apply_discount(self):
         if self.rabat and re.search(r"PROM_", self.rabat):
@@ -63,14 +67,31 @@ class KontoForCompany:
     def __init__(self, nazwa, saldo, nip):
         self.nazwa = nazwa
         self.saldo = saldo
-        self.nip = self.validate_nip(nip)
+        if self.validate_nip(nip) == False:
+            self.nip = f"Podano nieprawidłowy NIP: {nip}"
+        elif self.validate_nip(nip) == True:
+            if self.validate_nip_in_gov(nip) == True:
+                self.nip = nip
+            else:
+                raise ValueError("Company not registered!!")
         self.history = []
+
+    def validate_nip_in_gov(self, nip):
+        mf_url = os.getenv('BANK_APP_MF_URL', 'https://wl-test.mf.gov.pl/api/search/nip/')
+        response = requests.get(f"{mf_url}{nip}?date={datetime.now().strftime('%Y-%m-%d')}")
+        if response.status_code == 200:
+            print("NIP jest poprawny i zgodny z danymi z MF")
+            return True
+        else:
+            print("NIP jest niezgodny z danymi z MF, kod błędu: 14", response.status_code)
+            return False
 
     def validate_nip(self, nip):
         if len(nip) != 10:
-            return -1
+            print("NIP jest nieprawidłowy, kod błędu: 13")
+            return False
         else: 
-            return nip
+            return True
 
     def transfer(self, kwota):
         nowe_saldo = self.saldo + kwota

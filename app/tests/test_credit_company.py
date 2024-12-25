@@ -1,9 +1,11 @@
 import unittest
 from parameterized import parameterized
+from unittest.mock import patch
 from app.Konto import KontoForCompany
 
 class TestCreditForCompany(unittest.TestCase):
-    def setUp(self):
+    @patch.object(KontoForCompany, 'validate_nip_in_gov', return_value=True)
+    def setUp(self, mock_validate_nip):
         self.konto = KontoForCompany("JanuszeX", 5000, "8371231234")
 
     @parameterized.expand([
@@ -12,7 +14,8 @@ class TestCreditForCompany(unittest.TestCase):
         ([-1775], 2000, 3225, [-1775]),
         ([], 2000, 5000, []),
     ])
-    def test_zaciagnij_kredyt(self, transactions, kwota, expected_saldo, expected_history):
+    @patch.object(KontoForCompany, 'validate_nip_in_gov', return_value=True)
+    def test_zaciagnij_kredyt(self, transactions, kwota, expected_saldo, expected_history, mock_validate_nip):
         for t in transactions:
             self.konto.transfer(t)
         self.konto.zaciagnij_kredyt(kwota)
@@ -25,7 +28,8 @@ class TestCreditForCompany(unittest.TestCase):
         ([-1775], 3500, False),
         ([], 500, False),
     ])
-    def test_sprawdz_warunki_kredytu(self, transactions, kwota, expected_result):
+    @patch.object(KontoForCompany, 'validate_nip_in_gov', return_value=True)
+    def test_sprawdz_warunki_kredytu(self, transactions, kwota, expected_result, mock_validate_nip):
         for t in transactions:
             self.konto.transfer(t)
         self.assertEqual(self.konto.sprawdz_warunki_kredytu(kwota), expected_result, "Warunki kredytu nie zostały poprawnie sprawdzone")
