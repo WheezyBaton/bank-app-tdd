@@ -62,6 +62,11 @@ class Konto:
 
     def suma_ostatnich_5_transakcji_wieksza_niz(self, kwota):
         return len(self.history) >= 5 and sum(self.history[-5:]) > kwota
+    
+    def send_history_to_email(self, email_address, smtp_client):
+        subject = f"Wyciąg z dnia {datetime.now().strftime('%Y-%m-%d')}"
+        text = f"Twoja historia konta to: {self.history}"
+        return smtp_client.send(subject, text, email_address)
 
 class KontoForCompany:
     def __init__(self, nazwa, saldo, nip):
@@ -131,6 +136,11 @@ class KontoForCompany:
     def przelew_do_zusu(self):
         return -1775 in self.history
     
+    def send_history_to_email(self, email_address, smtp_client):
+        subject = f"Wyciąg z dnia {datetime.now().strftime('%Y-%m-%d')}"
+        text = f"Historia konta Twojej firmy to: {self.history}"
+        return smtp_client.send(subject, text, email_address)
+    
 class AccountsRegistry:
     accounts = []
 
@@ -149,3 +159,9 @@ class AccountsRegistry:
     def get_accounts_count(cls):
         return len(cls.accounts)
     
+class SMTPClient: # pragma: no cover
+    def send(subject, text, email_address) -> bool:
+        #implementacja ktorej jeszcze nie mamy
+        # return True jezeli wyslanie sie powiodło
+        # return False jezeli wyslanie sie nie powiodło
+        return False
