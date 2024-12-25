@@ -1,11 +1,17 @@
 import unittest
 from parameterized import parameterized
+from unittest.mock import patch
 from ..Konto import KontoForCompany
 
 class TestBankTransferCompany(unittest.TestCase):
     
-    def setUp(self):
-        self.konto_firma = KontoForCompany("JanuszeX", 100, "8371231234")
+    @patch('app.Konto.requests.get')
+    def setUp(self, mock_get):
+        self.company_name = "JanuszeX"
+        self.initial_balance = 100
+        self.nip = "8461627563"
+        mock_get.return_value.status_code = 200
+        self.konto_firma = KontoForCompany(self.company_name, self.initial_balance, self.nip)
 
     @parameterized.expand([
         ([100], 200, "Niezgodne saldo test1 (firma)"),
