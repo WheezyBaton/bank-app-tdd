@@ -1,11 +1,10 @@
 import unittest
-import re
 from parameterized import parameterized
-from ..Konto import Konto
+from app.Konto import Konto
 
 class TestApplyDiscount(unittest.TestCase):
     def setUp(self):
-        self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876", "PROM_XYZ")
+        self.konto = Konto("Dariusz", "Januszewski", "04287456876", 100, "PROM_XYZ")
 
     @parameterized.expand([
         ("Dariusz", "imie", "Imie nie zostało zapisane!"),
@@ -25,7 +24,7 @@ class TestApplyDiscount(unittest.TestCase):
         ("PRO_XYZ", False, "Kod rabatowy nie powinien dodac 50 zlotych do salda!")
     ])
     def test_apply_discount(self, rabat, expected, msg):
-        self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876", rabat)
+        self.konto = Konto("Dariusz", "Januszewski", "04287456876", 100, rabat)
         if expected:
             self.assertEqual(self.konto.saldo, 150, msg)
         else:
@@ -37,7 +36,7 @@ class TestApplyDiscount(unittest.TestCase):
         ("94187456876", False, "Kod rabatowy nie powinien dodac 50 zlotych do salda!")
     ])
     def test_kod_rabatowy(self, pesel, expected, msg):
-        self.konto = Konto("Dariusz", "Januszewski", 100, pesel, "PROM_XYZ")
+        self.konto = Konto("Dariusz", "Januszewski", pesel, 100, "PROM_XYZ")
         if expected:
             self.assertEqual(self.konto.saldo, 150, msg)
         else:

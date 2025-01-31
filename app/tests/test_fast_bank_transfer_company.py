@@ -1,7 +1,7 @@
 import unittest
 from parameterized import parameterized
 from unittest.mock import patch, Mock
-from app.Konto import KontoForCompany
+from app.KontoForCompany import KontoForCompany
 
 class TestFastBankTransferCompany(unittest.TestCase):
 

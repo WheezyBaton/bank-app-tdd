@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import MagicMock, patch
 from parameterized import parameterized
-from app.Konto import KontoForCompany
 from datetime import datetime
+from app.KontoForCompany import KontoForCompany
 
 class TestSendHistoryToEmailCompany(unittest.TestCase):
     def setUp(self):
@@ -14,8 +14,8 @@ class TestSendHistoryToEmailCompany(unittest.TestCase):
         ("TechCorp", 5000, "1234567890", [500, -100, 700], "techcorp@example.com", True),
         ("TechCorp", 5000, "1234567890", [500, -100, 700], "techcorp@example.com", False)
     ])
-    @patch('app.Konto.requests.get')
-    @patch('app.Konto.datetime', wraps=datetime)
+    @patch('app.KontoForCompany.requests.get')
+    @patch('app.KontoForCompany.datetime', wraps=datetime)
     def test_send_history_to_email(self, name, balance, identifier, history, email, send_result, mock_datetime, mock_get):
         mock_get.return_value.status_code = 200
         mock_datetime.now.return_value = datetime(2024, 12, 10)

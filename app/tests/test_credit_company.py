@@ -1,7 +1,7 @@
 import unittest
 from parameterized import parameterized
 from unittest.mock import patch
-from app.Konto import KontoForCompany
+from app.KontoForCompany import KontoForCompany
 
 class TestCreditForCompany(unittest.TestCase):
     @patch.object(KontoForCompany, 'validate_nip_in_gov', return_value=True)

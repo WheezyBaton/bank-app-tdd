@@ -1,18 +1,18 @@
 import unittest
 from unittest.mock import MagicMock, patch
 from parameterized import parameterized
-from app.Konto import Konto
 from datetime import datetime
+from app.Konto import Konto
 
 class TestSendHistoryToEmailPersonal(unittest.TestCase):
     def setUp(self):
         self.smtp_client = MagicMock()
 
     @parameterized.expand([
-        ("Jan", "Kowalski", 1000, "12345678901", [100, -1, 500], "jan.kowalski@example.com", True),
-        ("Jan", "Kowalski", 1000, "12345678901", [100, -1, 500], "jan.kowalski@example.com", False),
-        ("Anna", "Nowak", 2000, "98765432109", [200, -50, 300], "anna.nowak@example.com", True),
-        ("Anna", "Nowak", 2000, "98765432109", [200, -50, 300], "anna.nowak@example.com", False)
+        ("Jan", "Kowalski", "12345678901", 1000, [100, -1, 500], "jan.kowalski@example.com", True),
+        ("Jan", "Kowalski", "12345678901", 1000, [100, -1, 500], "jan.kowalski@example.com", False),
+        ("Anna", "Nowak", "98765432109", 2000, [200, -50, 300], "anna.nowak@example.com", True),
+        ("Anna", "Nowak", "98765432109", 2000, [200, -50, 300], "anna.nowak@example.com", False)
     ])
     @patch('app.Konto.requests.get')
     @patch('app.Konto.datetime', wraps=datetime)

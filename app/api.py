@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
-from app.Konto import AccountsRegistry, Konto
+from app.Konto import Konto
+from app.AccountsRegistry import AccountsRegistry
 
 app = Flask(__name__)
 
@@ -7,7 +8,8 @@ app = Flask(__name__)
 def create_account():
     data = request.get_json()
     print(f"Create account request: {data}")
-    konto = Konto(data["imie"], data["nazwisko"], 0, data["pesel"])
+    saldo = data.get("saldo", 0)
+    konto = Konto(data["imie"], data["nazwisko"], data["pesel"], saldo)
     if AccountsRegistry.find_account_by_pesel(data["pesel"]) is None:
         AccountsRegistry.add_account(konto)
         return jsonify({"message": "Account created"}), 201
@@ -78,7 +80,10 @@ def transfer(pesel):
         else:
             return jsonify({"message": "Niewystarczające środki"}), 422
     elif transfer_type == "express":
-        account.transfer(amount)
-        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+         if account.saldo >= amount:
+            account.fast_transfer(amount)
+            return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+         else:
+            return jsonify({"message": "Niewystarczające środki"}), 422
     else:
         return jsonify({"message": "Nieznany typ przelewu"}), 400
