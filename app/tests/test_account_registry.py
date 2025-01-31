@@ -1,12 +1,12 @@
 import unittest
 from parameterized import parameterized
 from app.Konto import Konto
-from app.Konto import AccountsRegistry
+from app.AccountsRegistry import AccountsRegistry
 
 class TestAccountsRegistry(unittest.TestCase):
     def setUp(self):
-        self.konto1 = Konto("Jan", "Kowalski", 1000, "12345678901")
-        self.konto2 = Konto("Anna", "Nowak", 2000, "09876543210")
+        self.konto1 = Konto("Jan", "Kowalski", "12345678901", 1000)
+        self.konto2 = Konto("Anna", "Nowak", "09876543210", 2000)
         AccountsRegistry.accounts = []
 
     @parameterized.expand([

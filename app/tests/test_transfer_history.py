@@ -4,7 +4,7 @@ from app.Konto import Konto
 
 class TestTransferHistory(unittest.TestCase):
     def setUp(self):
-        self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876")
+        self.konto = Konto("Dariusz", "Januszewski", "04287456876", 100)
 
     @parameterized.expand([
         ([500, -300, 500, -300, -600], [500, -300, 500, -300]),

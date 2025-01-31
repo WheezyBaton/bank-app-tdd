@@ -4,7 +4,7 @@ from app.Konto import Konto
 
 class TestCredit(unittest.TestCase):
     def setUp(self):
-        self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876")
+        self.konto = Konto("Dariusz", "Januszewski", "04287456876", 100)
 
     @parameterized.expand([
         ([100, 200, 300], 500, 1200, [100, 200, 300, 500]),

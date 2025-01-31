@@ -1,11 +1,10 @@
 import unittest
-import re
 from parameterized import parameterized
-from ..Konto import Konto
+from app.Konto import Konto
 
 class TestCreateBankAccount(unittest.TestCase):
     def setUp(self):
-        self.pierwsze_konto = Konto("Dariusz", "Januszewski", 0, "04287456876")
+        self.pierwsze_konto = Konto("Dariusz", "Januszewski", "04287456876", 0)
 
     @parameterized.expand([
         ("Dariusz", "imie", "Imie nie zostało zapisane!"),
@@ -19,3 +18,7 @@ class TestCreateBankAccount(unittest.TestCase):
             self.assertEqual(len(self.pierwsze_konto.PESEL), expected, msg)
         else:
             self.assertEqual(getattr(self.pierwsze_konto, attribute), expected, msg)
+
+    def test_invalid_pesel(self):
+        invalid_pesel_konto = Konto("Anna", "Kowalska", "12345", 0)
+        self.assertEqual(invalid_pesel_konto.PESEL, "Niepoprawny pesel!", "PESEL nie został oznaczony jako niepoprawny!")

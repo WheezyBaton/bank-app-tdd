@@ -1,11 +1,11 @@
 import unittest
 from parameterized import parameterized
-from ..Konto import Konto
+from app.Konto import Konto
 
 class TestBankTransfer(unittest.TestCase):
     
     def setUp(self):
-        self.konto = Konto("Dariusz", "Januszewski", 100, "04287456876")
+        self.konto = Konto("Dariusz", "Januszewski", "04287456876", 100)
     
     @parameterized.expand([
         ([100], 200, "Niezgodne saldo test1"),
